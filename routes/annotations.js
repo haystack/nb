@@ -351,7 +351,7 @@ router.post('/annotation', async (req, res) => {
         htmlLoc = { start_node: range.start, end_node: range.end, start_offset: range.startOffset, end_offset: range.endOffset, location_id: location.id }
     }
 
-    if (req.body.videoAnnotationStartTime) {
+    if (req.body.videoAnnotationStartTime != null) {
         htmlLoc.start_time = req.body.videoAnnotationStartTime
         htmlLoc.end_time = req.body.videoAnnotationEndTime
     }
@@ -476,9 +476,9 @@ router.post('/media/annotation', upload.single("file"), async (req, res) => {
             htmlLoc = { start_node: range.start, end_node: range.end, start_offset: range.startOffset, end_offset: range.endOffset, location_id: location.id }
         }
 
-        if (req.body.videoAnnotationStartTime) {
-            htmlLoc.start_time = req.body.videoAnnotationStartTime
-            htmlLoc.end_time = req.body.videoAnnotationEndTime
+        if (body.videoAnnotationStartTime != null) {
+            htmlLoc.start_time = body.videoAnnotationStartTime
+            htmlLoc.end_time = body.videoAnnotationEndTime
         }
 
         const [htmlLocation, thread] = await Promise.all([

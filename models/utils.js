@@ -171,7 +171,7 @@ module.exports = function (models) {
             endOffset: htmlLoc.end_offset
           };
         }
-        if (htmlLoc.start_time) {
+        if (htmlLoc.start_time != null) {
           annotation.videoAnnotationStartTime = htmlLoc.start_time
           annotation.videoAnnotationEndTime = htmlLoc.end_time
         }
@@ -232,7 +232,7 @@ module.exports = function (models) {
             endOffset: htmlLoc.end_offset
           };
         }
-        if (htmlLoc.start_time) {
+        if (htmlLoc.start_time != null) {
           annotation.videoAnnotationStartTime = htmlLoc.start_time
           annotation.videoAnnotationEndTime = htmlLoc.end_time
         }
