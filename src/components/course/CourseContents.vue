@@ -251,6 +251,14 @@
             sortable: true,
           },
           {
+            label: 'Created',
+            field: 'createdAtString',
+            type: 'date',
+            dateInputFormat: "MM/dd/yyyy HH:mm",
+            dateOutputFormat: 'MMM do yy',
+            sortable: true,
+          },
+          {
             label: 'Last Updated',
             field: 'updatedAtString',
             type: 'date',
@@ -264,7 +272,7 @@
           enabled: true,
           multipleColumns: true,
           initialSortBy: [
-            {field: 'Source.Assignment.deadlineString', type: 'asc'},
+            {field: 'createdAtString', type: 'desc'},
             {field: 'filename', type: 'asc'},
           ],
         },
@@ -414,8 +422,8 @@
         const headers = { headers: { Authorization: 'Bearer ' + token }}
         axios.get(`/api/files/folder/${this.currentDir.id}`, headers)
           .then(res => {
-          
             for (let file of res.data) {
+              file.createdAtString = moment(String(file.createdAt)).format('MM/DD/YYYY HH:mm');
               file.updatedAtString = moment(String(file.updatedAt)).format('MM/DD/YYYY HH:mm');
               if (file.Source && file.Source.Assignment) {
                 file.Source.Assignment.deadlineString = moment(String(file.Source.Assignment.deadline)).format('MM/DD/YYYY HH:mm')
