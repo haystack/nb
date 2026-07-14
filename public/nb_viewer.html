@@ -234,7 +234,11 @@
                             div.insertBefore(img, div.firstChild);
                         });
 
-                        let nbBundle = window.location.host.includes('127.0.0.1') ? "https://127.0.0.1:3001/js/bundle.js" : window.location.protocol + "//" + window.location.host + "/client/js/bundle.js"
+                        const configuredClientUrl = localStorage.getItem('nb.clientURL')
+                        const localClientUrl = "https://127.0.0.1:3001"
+                        const isLocal = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'
+                        const clientBaseUrl = configuredClientUrl || (isLocal ? localClientUrl : window.location.protocol + "//" + window.location.host + "/client")
+                        let nbBundle = clientBaseUrl.replace(/\/$/, '') + "/js/bundle.js"
                         let s = document.createElement('script'); s.src = nbBundle; document.body.append(s);
                         document.getElementById("loadingNB").remove()
                     }
