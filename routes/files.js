@@ -86,7 +86,8 @@ router.post('/file/:id', (req, res) => {
  * @param url: url of child file, if html
  */
 router.post('/fileVideo/:id', (req, res) => {
-  let url = req.headers.origin + "/nb_video.html?src=" + req.body.url
+  const params = new URLSearchParams({ src: req.body.url });
+  const url = `${req.headers.origin}/nb_video.html?${params.toString()}`;
   utils.createFile(req.params.id, req.body.name, url).then((child) => {
     if(!child) console.log("NO CHILD!")
     console.log(child)
