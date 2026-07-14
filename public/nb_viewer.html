@@ -28,6 +28,10 @@
             height: 100%;
             object-fit: cover;
         }
+
+        .nb-pdf-selecting-text .pdf-annotation-image {
+            pointer-events: none;
+        }
         
         .pdf-annotation-overlay div {
             width: 100%;
@@ -218,6 +222,8 @@
                     // If we've rendered the last page, load NB
                     if (evt.pageNumber === views.length) {
 
+                        installPdfTextSelectionGuard()
+
                         document.querySelectorAll('div.textLayer').forEach(div => {
                             // Overlay transparent img tag on the page for catching drag annotations
                             div.classList.add("pdf-annotation-overlay");
@@ -237,6 +243,25 @@
                 pdfViewer.update();
             })
         });
+    }
+
+    function installPdfTextSelectionGuard() {
+        if (document.documentElement.dataset.nbPdfSelectionGuard) {
+            return
+        }
+        document.documentElement.dataset.nbPdfSelectionGuard = 'true'
+
+        document.addEventListener('mousedown', event => {
+            if (event.target.closest && event.target.closest('.textLayer > span')) {
+                document.documentElement.classList.add('nb-pdf-selecting-text')
+            }
+        }, true)
+
+        document.addEventListener('mouseup', () => {
+            setTimeout(() => {
+                document.documentElement.classList.remove('nb-pdf-selecting-text')
+            }, 0)
+        }, true)
     }
 
 
