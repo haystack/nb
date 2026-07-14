@@ -109,22 +109,29 @@
 <script type="text/javascript">
     const queryString = window.location.search;
     const urlParams = new URLSearchParams(queryString);
-    const videoUrl = `${urlParams.get('src')}`
+    const videoUrl = urlParams.get('src') || ''
     const sourceNode = document.getElementById('source')
     let runNb = true
+    let videoPath = ''
+
+    try {
+        videoPath = new URL(videoUrl, window.location.href).pathname.toLowerCase()
+    } catch (error) {
+        videoPath = videoUrl.split('?')[0].split('#')[0].toLowerCase()
+    }
 
     if (videoUrl.includes('youtube.com') || videoUrl.includes('youtu.be')) {
         sourceNode.type = 'video/youtube'
-    } else if (videoUrl.endsWith('.mp4')) {
+    } else if (videoPath.endsWith('.mp4')) {
         console.log("mp4")
         sourceNode.type = 'video/mp4';
-    } else if (videoUrl.endsWith('.webm')) {
+    } else if (videoPath.endsWith('.webm')) {
         console.log("mp4")
         sourceNode.type = 'video/webm';
     } else {
         console.log("alert")
         const alert = document.getElementById("alert")
-        alert.innerHTML = "This video format is currently not supported.  Please use youtube, mp4, or webm links."
+        alert.textContent = "This video format is currently not supported.  Please use youtube, mp4, or webm links."
         runNb = false
     }
     if (runNb)  { 

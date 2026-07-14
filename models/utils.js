@@ -155,7 +155,7 @@ module.exports = function (models) {
 
       try {
         annotation.id = head.id;
-        if (htmlLoc.width) {
+        if (htmlLoc.width != null && htmlLoc.height != null) {
           annotation.drawAnnotationRect = {
             x_offset: htmlLoc.start_offset,
             y_offset: htmlLoc.end_offset,
@@ -216,7 +216,7 @@ module.exports = function (models) {
 
       try {
         annotation.id = head.id;
-        if (htmlLoc.width) {
+        if (htmlLoc.width != null && htmlLoc.height != null) {
           annotation.drawAnnotationRect = {
             x_offset: htmlLoc.start_offset,
             y_offset: htmlLoc.end_offset,

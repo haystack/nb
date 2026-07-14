@@ -87,7 +87,8 @@ router.post('/file/:id', (req, res) => {
  */
 router.post('/fileVideo/:id', (req, res) => {
   const params = new URLSearchParams({ src: req.body.url });
-  const url = `${req.headers.origin}/nb_video.html?${params.toString()}`;
+  const origin = req.headers.origin || `${req.protocol}://${req.get('host')}`;
+  const url = `${origin}/nb_video.html?${params.toString()}`;
   utils.createFile(req.params.id, req.body.name, url).then((child) => {
     if(!child) console.log("NO CHILD!")
     console.log(child)
