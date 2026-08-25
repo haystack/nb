@@ -3,7 +3,7 @@ const passport = require('passport')
 const path = require('path')
 const logger = require('morgan')
 const cors = require('cors')
-const Source = require('./models').Source
+const corsOrigin = require('./utils/corsOrigin')
 const indexRouter = require('./routes/index')
 const usersRouter = require('./routes/users')
 const classesRouter = require('./routes/classes')
@@ -55,24 +55,7 @@ app.use(express.static(path.join(__dirname, '/dist')))
 app.set('socketio', socketapi.io)
 
 app.use(cors({
-    origin: async function (origin, callback) {
-        if (
-            !origin
-            || origin.includes('csail.mit.edu')
-            || origin == 'https://127.0.0.1:8080'
-            || origin == 'https://localhost:8080'
-        ) {
-            callback(null, true)
-        } else {
-            const source = Source.findOne({ where: { origin: origin } })
-            if (source) {
-                callback(null, true)
-            } else {
-                console.log(origin)
-                callback(new Error('Not allowed by CORS'))
-            }
-        }
-    },
+    origin: corsOrigin,
     credentials: true
 }))
 
