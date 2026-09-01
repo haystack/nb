@@ -84,7 +84,7 @@ async function fetchClassInstructors(classId) {
 
 async function fetchClassStudents(classId) {
     const nbClass = await Class.findByPk(classId, { include: [{ association: 'Sections', include: [{ association: 'MemberStudents', attributes: ['id', 'username', 'first_name', 'last_name', 'email'] } ] }, ]})
-    return nbClass.Sections    
+    return nbClass.Sections
 }
 
 async function run() {

@@ -27,7 +27,7 @@
           :user="user"
           :course="course"
           @add-user="addUser"
-          @add-new-user="addNewUser" 
+          @add-new-user="addNewUser"
           @remove-users="removeUsers"
           @upload-users-file="uploadUsersFile"
           @refresh="refreshUsers">
@@ -164,13 +164,13 @@ export default {
     },
     loadStudents: function(){
       if (this.userType == "instructor") {
-        this.$isLoading(true) // show loading screen since this can take a while    
+        this.$isLoading(true) // show loading screen since this can take a while
         const token = localStorage.getItem("nb.user");
-        const headers = { headers: { Authorization: 'Bearer ' + token }}  
+        const headers = { headers: { Authorization: 'Bearer ' + token }}
         axios.get(`/api/classes/studentList/${this.course.id}`, headers)
           .then((res) => {
             this.students = res.data
-            this.$isLoading(false) // close loading screen      
+            this.$isLoading(false) // close loading screen
           })
       }
     },
@@ -240,13 +240,13 @@ export default {
     },
     uploadUsersFile: function(formData) {
         const token = localStorage.getItem("nb.user");
-        this.$isLoading(true) // show loading screen      
+        this.$isLoading(true) // show loading screen
         axios.post( `/api/classes/upload/${this.course.id}`,
         formData,
         {
           headers: {
               'Content-Type': 'multipart/form-data',
-              'Authorization': 'Bearer ' + token 
+              'Authorization': 'Bearer ' + token
           }
         }
       ).then((response) => {
@@ -312,5 +312,5 @@ export default {
     text-align: left;
   }
 
-  
+
 </style>

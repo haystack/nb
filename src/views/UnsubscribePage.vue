@@ -48,7 +48,7 @@ export default {
             try {
                 await axios.post("api/unsubscribe", {token})
             } catch (error) {
-                
+
             }
         }
 

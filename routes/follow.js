@@ -5,7 +5,7 @@ const User = require('../models').User;
 
 
 /**
-* Get all followings  
+* Get all followings
 * @name GET/api/follow/user
 */
 router.get('/user', async (req, res) => {
@@ -20,7 +20,7 @@ router.get('/user', async (req, res) => {
 /**
 * Follow user
 * @name POST/api/follow/user
-* @param username: username to follow 
+* @param username: username to follow
 */
 router.post('/user', async (req, res) => {
     if (!req.body.username) {
@@ -49,7 +49,7 @@ router.post('/user', async (req, res) => {
 /**
 * Unfollow user
 * @name DELETE/api/follow/user
-* @param username: username to unfollow 
+* @param username: username to unfollow
 */
 router.delete('/user', async (req, res) => {
     if (!req.body.username) {
