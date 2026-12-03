@@ -52,7 +52,7 @@
     FollowList,
   },
   }
-  
+
 </script>
 
 <style scoped>

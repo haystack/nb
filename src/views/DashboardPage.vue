@@ -45,7 +45,8 @@
                     <code>
                         javascript:(function(){
                         let s = document.createElement('script');
-                        s.src= '{{pathname}}/client/js/bundle.js';
+                        s.dataset.nbBaseUrl = '{{bookmarkletBaseUrl}}';
+                        s.src= '{{bookmarkletBundleUrl}}';
                         document.body.append(s);
                         })()
                     </code>
@@ -106,13 +107,32 @@ export default {
     pathname: function () {
       return window.location.protocol + "//" + window.location.host;
     },
+    bookmarkletBaseUrl: function () {
+      return process.env.VUE_APP_NB_BASE_URL || this.pathname;
+    },
+    configuredClientUrl: function () {
+      return localStorage.getItem("nb.clientURL") || process.env.VUE_APP_NB_CLIENT_URL || "";
+    },
+    localClientBaseUrl: function () {
+      const url = new URL(this.pathname);
+      const port = Number(url.port);
+      if (port) {
+        url.port = String(port + 1);
+      }
+      return url.href.replace(/\/$/, "");
+    },
+    bookmarkletBundleUrl: function () {
+      const isLocal = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+      const clientBaseUrl = this.configuredClientUrl || (isLocal ? this.localClientBaseUrl : this.pathname + "/client");
+      return clientBaseUrl.replace(/\/$/, "") + "/js/bundle.js";
+    },
     bookmarklet: function () {
       return (
-        "javascript:(function(){let s = document.createElement('script'); s.src= '" +
-        window.location.protocol +
-        "//" +
-        window.location.host +
-        "/client/js/bundle.js'; document.body.append(s);})()"
+        "javascript:(function(){let s = document.createElement('script'); s.dataset.nbBaseUrl= '" +
+        this.bookmarkletBaseUrl +
+        "'; s.src= '" +
+        this.bookmarkletBundleUrl +
+        "'; document.body.append(s);})()"
       );
     },
   },

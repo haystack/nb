@@ -57,7 +57,7 @@ class EmailUtil {
     async isUserSubscribed() {
         try {
             const item = await UserEmailPreference.findOne({where: {user_id:this._userId, email_type_id: this._emailType}})
-                
+
             if (item) {
                 return item.status === 'ENABLE' ? true : false
             }
@@ -91,22 +91,22 @@ class EmailUtil {
                 list: {
                     unsubscribe: {
                         url: unsubscribeLink,
-                        comment: 'Unsubscribe' 
+                        comment: 'Unsubscribe'
                     }
                 }
             }
-        
+
             try {
                 const info = await transporter.sendMail(options)
                 console.log('Email sent: ' + info.response);
             } catch (error) {
                 console.log("Error sending mail: " + error);
-    
-            }    
+
+            }
         } else {
             console.warn(`User: ${this._userId} not subscribed to: ${this._emailType}`);
         }
-    
+
     }
 
 }

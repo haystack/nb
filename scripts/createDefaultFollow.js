@@ -14,7 +14,7 @@ async function getUserIdByEmail(email) {
 async function groupFollow(group) {
     console.log(`groupFollow: ${group}`);
     const g = grouped[group]
-    
+
     for (let i = 0; i < g.length; i++) {
         const u1 = await getUserIdByEmail(g[i].Email)
         for (let j = 0; j < g.length; j++) {

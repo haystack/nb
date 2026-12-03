@@ -21,13 +21,13 @@ router.get('/preference', async (req, res) => {
         })
 
         userPreferences.forEach(p => {
-            preferences[p.email_type_id].status = p.status 
+            preferences[p.email_type_id].status = p.status
         })
 
     } catch (error) {
         console.error(error);
     }
-    
+
     res.status(200).json(preferences)
 })
 
@@ -38,7 +38,7 @@ router.get('/preference', async (req, res) => {
 router.post('/preference', async (req, res) => {
     for (const p of Object.values(req.body)) {
         const item = await UserEmailPreference.findOne({where: {user_id: req.user.id, email_type_id: p.id}})
-        
+
         if (item) {
             await UserEmailPreference.update({status: p.status}, {where: {user_id: req.user.id, email_type_id: p.id}})
         } else {

@@ -80,6 +80,26 @@ router.post('/file/:id', (req, res) => {
 
 /**
  * Creates child file of current directory
+ * @name POST/api/files/fileVideo/:id
+ * @param id: id of parent directory
+ * @param name: name of child file
+ * @param url: url of child file, if html
+ */
+router.post('/fileVideo/:id', (req, res) => {
+  const params = new URLSearchParams({ src: req.body.url });
+  const origin = req.headers.origin || `${req.protocol}://${req.get('host')}`;
+  const url = `${origin}/nb_video.html?${params.toString()}`;
+  utils.createFile(req.params.id, req.body.name, url).then((child) => {
+    if(!child) console.log("NO CHILD!")
+    console.log(child)
+    res.status(200).json(child);
+  });
+  
+  
+});
+
+/**
+ * Creates child file of current directory
  * @name POST/api/files/filePdf/:id
  * @param id: id of parent directory
  * @param name: name of child file

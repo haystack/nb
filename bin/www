@@ -9,6 +9,7 @@ const debug = require('debug')('fritter-starter:server');
 const https = require('https');
 const fs = require('fs');
 let socketapi = require("../socketapi");
+let corsOrigin = require("../utils/corsOrigin");
 const tls = require("tls");
 
 donenv.config();
@@ -118,6 +119,6 @@ function onListening() {
  * Listen on provided port, on all network interfaces.
  */
 server.listen(port);
-socketapi.io.attach(server, options = { cors: true });
+socketapi.io.attach(server, { cors: { origin: corsOrigin, credentials: true } });
 server.on('error', onError);
 server.on('listening', onListening);

@@ -76,7 +76,7 @@
     created: async function(){
       let classes = []
       const token = localStorage.getItem("nb.user");
-      const headers = { headers: { Authorization: 'Bearer ' + token }}  
+      const headers = { headers: { Authorization: 'Bearer ' + token }}
       await axios.get(`/api/classes/student`, headers)
       .then((res) => {
           classes = [...classes, ...res.data]
@@ -85,7 +85,7 @@
       await axios.get(`/api/classes/instructor`, headers)
         .then((res) => {
       classes = [...classes, ...res.data]
-      })    
+      })
       let current_id = []
       for(let i =0; i < classes.length; i++){
         await axios.get(`/api/classes/usersList/${classes[i].id}`, headers)

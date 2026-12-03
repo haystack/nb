@@ -88,7 +88,7 @@
                 class="clickable filename">
               <font-awesome-icon :icon="fileIcon"></font-awesome-icon>
               <span>&nbsp</span>
-              <a :href="props.row.Source.filepath">{{props.row.filename}}</a>
+              <a :href="fileLaunchUrl(props.row.Source.filepath)">{{props.row.filename}}</a>
             </span>
             <span v-else-if="props.column.field === 'Source.Assignment.deadlineString'">
               <span>
@@ -162,6 +162,15 @@
       <label for="new-file-url">URL:</label>
       <input v-model='newFile.url' type='text' id="new-file-url">
       <button @click="addFile" :disabled="!newFileEnabled">Add</button>
+    </div>
+    <br>
+    <div v-if="userType === 'instructor' && !showDeleted" class="add-file">
+      <h3>New Video File</h3>
+      <label for="new-video-file-name">Name:</label>
+      <input v-model='newVideoFile.name' type='text' id="new-video-file-name">
+      <label for="new-video-file-url">URL:</label>
+      <input v-model='newVideoFile.url' placeholder="e.g., youtube, mp4, webm links" type='text' id="new-video-file-url">
+      <button @click="addVideoFile" :disabled="!newVideoFileEnabled">Add</button>
     </div>
     <br>
     <div v-if="userType === 'instructor' && !showDeleted" class="add-file">
@@ -242,6 +251,14 @@
             sortable: true,
           },
           {
+            label: 'Created',
+            field: 'createdAtString',
+            type: 'date',
+            dateInputFormat: "MM/dd/yyyy HH:mm",
+            dateOutputFormat: 'MMM do yy',
+            sortable: true,
+          },
+          {
             label: 'Last Updated',
             field: 'updatedAtString',
             type: 'date',
@@ -255,7 +272,7 @@
           enabled: true,
           multipleColumns: true,
           initialSortBy: [
-            {field: 'Source.Assignment.deadlineString', type: 'asc'},
+            {field: 'createdAtString', type: 'desc'},
             {field: 'filename', type: 'asc'},
           ],
         },
@@ -264,6 +281,10 @@
           name: "",
         },
         newFile: {
+          name: "",
+          url: "",
+        },
+        newVideoFile: {
           name: "",
           url: "",
         },
@@ -290,6 +311,9 @@
       },
       newFileEnabled: function() {
         return this.newFile.name.length > 0 && this.newFile.url.length > 0
+      },
+      newVideoFileEnabled: function() {
+        return this.newVideoFile.name.length > 0 && this.newVideoFile.url.length > 0
       },
       newPdfFileEnabled: function() {
         return this.pdfFileUpload && this.newPdfFile.name.length > 0
@@ -367,13 +391,39 @@
             }
           })
       },
+      addVideoFile: function() {
+        const token = localStorage.getItem("nb.user");
+        const headers = { headers: { Authorization: 'Bearer ' + token }}
+        axios.post(`/api/files/fileVideo/${this.currentDir.id}`, this.newVideoFile, headers)
+          .then((result) =>{
+            this.newVideoFile = { name: "", url: "" }
+            //console.log(result)
+            if(!result.data.error) {
+              this.loadFiles();
+              Vue.notify({
+              group: 'addFile',
+              title: 'Your file was added',
+              type: 'success',
+              })
+            }
+            else {
+              console.log("NO FILE")
+              Vue.notify({
+              group: 'addFile',
+              title: 'Your file was not added',
+              type: 'error',
+              text: 'You have added this file in the past. Try looking through your files (or deleted files) for it!'
+              })
+            }
+          })
+      },
       loadFiles: function() {
         const token = localStorage.getItem("nb.user");
         const headers = { headers: { Authorization: 'Bearer ' + token }}
         axios.get(`/api/files/folder/${this.currentDir.id}`, headers)
           .then(res => {
-          
             for (let file of res.data) {
+              file.createdAtString = moment(String(file.createdAt)).format('MM/DD/YYYY HH:mm');
               file.updatedAtString = moment(String(file.updatedAt)).format('MM/DD/YYYY HH:mm');
               if (file.Source && file.Source.Assignment) {
                 file.Source.Assignment.deadlineString = moment(String(file.Source.Assignment.deadline)).format('MM/DD/YYYY HH:mm')
@@ -384,6 +434,29 @@
             this.contents = res.data
           })
         
+      },
+      fileLaunchUrl: function(filepath) {
+        if (!filepath) {
+          return filepath
+        }
+
+        let url
+        try {
+          url = new URL(filepath)
+        } catch (_) {
+          return filepath
+        }
+
+        if (url.origin === window.location.origin ||
+            !['http:', 'https:'].includes(url.protocol) ||
+            !['/nb_viewer.html', '/nb_video.html'].includes(url.pathname)) {
+          return filepath
+        }
+
+        const launchUrl = new URL(url.pathname + url.search + url.hash, window.location.origin)
+        // The annotation API matches the stored filepath verbatim.
+        launchUrl.searchParams.set('nb_source', filepath)
+        return launchUrl.href
       },
       switchDirectory: function(directory) {
         this.showDeleted = false

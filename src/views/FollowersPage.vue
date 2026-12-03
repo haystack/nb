@@ -62,7 +62,7 @@
             if (token) {
                 const decoded = VueJwtDecode.decode(token);
                 if (decoded.user.username && decoded.user.username !== '') {
-                    this.user = decoded.user                
+                    this.user = decoded.user
                 }
             } else {
                 this.user = null
