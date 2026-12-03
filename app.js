@@ -26,8 +26,8 @@ app.get('/api/check', async (_, res) => {
     res.status(200).json({status: 'OK'})
 })
 
-app.use('/uploads', express.static('public/uploads'))
-app.use('/media', express.static('public/media'))
+app.use('/uploads', express.static('public/uploads', { fallthrough: false }))
+app.use('/media', express.static('public/media', { fallthrough: false }))
 app.use('/.well-known/acme-challenge', express.static('public/.well-known/acme-challenge'))
 
 // NB1 redirects
