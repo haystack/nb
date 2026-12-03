@@ -1,34 +1,45 @@
 <template>
   <div class="list">
     <div
-        v-for="course in instructor"
+        v-for="course in activeCourses"
         class="item"
         :key="course.id"
         :style="styleItem(course)"
         @click="$emit('select-course', course)">
-      <span class="instr">i</span> {{ course.class_name}}
-    </div>
-        <div
-        v-for="course in ta"
-        class="item"
-        :key="course.id"
-        :style="styleItem(course)"
-        @click="$emit('select-course', course)">
-      <span class="ta">TA</span> {{ course.class_name}}
-    </div>
-    <div
-        v-for="course in student"
-        class="item"
-        :key="course.id"
-        :style="styleItem(course)"
-        @click="$emit('select-course', course)">
+      <span v-if="course.role === 'instructor'" class="instr">i</span>
+      <span v-else-if="course.role === 'ta'" class="ta">TA</span>
       {{ course.class_name}}
     </div>
-    <p v-if="instructor.length === 0 && ta.length === 0 && student.length === 0" class="empty"> No classes yet </p>
+
+    <div v-if="archivedCourses.length > 0" class="archive">
+      <button type="button" class="archive-toggle" :aria-expanded="archiveOpen.toString()" @click="archiveOpen = !archiveOpen">
+        Archive <span aria-hidden="true">{{ archiveOpen ? "-" : "+" }}</span>
+      </button>
+      <template v-if="archiveOpen">
+        <div
+            v-for="course in archivedCourses"
+            class="item archived-item"
+            :key="course.id"
+            :style="styleItem(course)"
+            @click="$emit('select-course', course)">
+          <span v-if="course.role === 'instructor'" class="instr">i</span>
+          <span v-else-if="course.role === 'ta'" class="ta">TA</span>
+          {{ course.class_name}}
+        </div>
+      </template>
+    </div>
+
+    <p v-if="allCourses.length === 0" class="empty"> No classes yet </p>
   </div>
 </template>
 
 <script>
+  const ROLE_RANK = {
+    instructor: 0,
+    ta: 1,
+    student: 2,
+  }
+
   export default {
     name: "course-list",
     props: {
@@ -46,11 +57,64 @@
       },
       selectedCourse: Object,
     },
+    data() {
+      return {
+        archiveOpen: false,
+      }
+    },
+    computed: {
+      archiveCutoff: function() {
+        const cutoff = new Date()
+        cutoff.setFullYear(cutoff.getFullYear() - 1)
+        return cutoff
+      },
+      allCourses: function() {
+        const byId = new Map()
+        const addCourses = (courses, role) => {
+          courses.forEach(course => {
+            const existing = byId.get(course.id)
+            if (!existing || ROLE_RANK[role] < ROLE_RANK[existing.role]) {
+              byId.set(course.id, { ...course, role })
+            }
+          })
+        }
+
+        addCourses(this.instructor, "instructor")
+        addCourses(this.ta, "ta")
+        addCourses(this.student, "student")
+
+        return Array.from(byId.values()).sort((a, b) => {
+          const aCreatedAt = new Date(a.createdAt || 0).getTime()
+          const bCreatedAt = new Date(b.createdAt || 0).getTime()
+          return bCreatedAt - aCreatedAt
+        })
+      },
+      activeCourses: function() {
+        return this.allCourses.filter(course => !this.isArchived(course))
+      },
+      archivedCourses: function() {
+        return this.allCourses.filter(course => this.isArchived(course))
+      },
+    },
+    watch: {
+      selectedCourse: {
+        immediate: true,
+        handler: function(course) {
+          if (course && this.isArchived(course)) {
+            this.archiveOpen = true
+          }
+        },
+      },
+    },
     methods: {
       styleItem: function(course) {
         if (this.selectedCourse && this.selectedCourse.id === course.id) {
           return 'background-color: #60348a; color: #fff;'
         }
+      },
+      isArchived: function(course) {
+        const createdAt = new Date(course.createdAt || 0)
+        return createdAt < this.archiveCutoff
       }
     },
   }
@@ -66,6 +130,26 @@
   }
   .list .item:hover {
     background-color: #ddd;
+  }
+  .archive {
+    margin-top: 10px;
+  }
+  .list .archive-toggle {
+    width: calc(100% - 20px);
+    padding: 8px 10px;
+    border: 0;
+    border-bottom-left-radius: 5px;
+    border-top-left-radius: 5px;
+    background-color: #ddd;
+    color: #333;
+    text-align: left;
+    cursor: pointer;
+  }
+  .list .archive-toggle:hover {
+    background-color: #d0d0d0;
+  }
+  .archived-item {
+    color: #555;
   }
   p.empty {
     padding: 10px;
