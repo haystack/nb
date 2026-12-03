@@ -88,7 +88,7 @@
                 class="clickable filename">
               <font-awesome-icon :icon="fileIcon"></font-awesome-icon>
               <span>&nbsp</span>
-              <a :href="props.row.Source.filepath">{{props.row.filename}}</a>
+              <a :href="fileLaunchUrl(props.row.Source.filepath)">{{props.row.filename}}</a>
             </span>
             <span v-else-if="props.column.field === 'Source.Assignment.deadlineString'">
               <span>
@@ -434,6 +434,29 @@
             this.contents = res.data
           })
         
+      },
+      fileLaunchUrl: function(filepath) {
+        if (!filepath) {
+          return filepath
+        }
+
+        let url
+        try {
+          url = new URL(filepath)
+        } catch (_) {
+          return filepath
+        }
+
+        if (url.origin === window.location.origin ||
+            !['http:', 'https:'].includes(url.protocol) ||
+            !['/nb_viewer.html', '/nb_video.html'].includes(url.pathname)) {
+          return filepath
+        }
+
+        const launchUrl = new URL(url.pathname + url.search + url.hash, window.location.origin)
+        // The annotation API matches the stored filepath verbatim.
+        launchUrl.searchParams.set('nb_source', filepath)
+        return launchUrl.href
       },
       switchDirectory: function(directory) {
         this.showDeleted = false
